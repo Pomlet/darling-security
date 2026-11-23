@@ -1627,11 +1627,16 @@ homedirPath(void)
 
     if (homeDir[0] == '\0') {
         struct passwd* pwd = getpwuid(getuid());
-        if (pwd == NULL)
+        const char* path = pwd == NULL ? NULL : pwd->pw_dir;
+#if defined(DARLING)
+        if (path == NULL)
+            path = getenv("HOME");
+#endif
+        if (path == NULL)
             return NULL;
 
-        if (realpath(pwd->pw_dir, homeDir) == NULL) {
-            strlcpy(homeDir, pwd->pw_dir, sizeof(homeDir));
+        if (realpath(path, homeDir) == NULL) {
+            strlcpy(homeDir, path, sizeof(homeDir));
         }
     }
     return homeDir;

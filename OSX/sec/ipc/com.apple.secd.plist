@@ -37,10 +37,24 @@
 	</array>
 	<key>Umask</key>
 	<integer>54</integer>
+	<key>StandardOutPath</key>
+	<string>/dev/null</string>
+	<key>StandardErrorPath</key>
+	<string>/dev/null</string>
+	<key>SoftResourceLimits</key>
+	<dict>
+		<key>Core</key>
+		<integer>0</integer>
+	</dict>
+	<key>HardResourceLimits</key>
+	<dict>
+		<key>Core</key>
+		<integer>0</integer>
+	</dict>
 	<key>EnvironmentVariables</key>
 	<dict>
 		<key>DEBUGSCOPE</key>
-		<string>-policy-node,policy-set,policy,alloc,trust,bind,profile,trace,dbconn,OTR,serverxpc,sqlite3,error_thee_well,ringSigning</string>
+		<string></string>
 		<key>WAIT4DEBUGGER</key>
 		<string>NO</string>
 	</dict>

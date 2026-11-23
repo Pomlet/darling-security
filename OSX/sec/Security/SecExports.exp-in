@@ -234,6 +234,7 @@ _SecTrustCopyPolicies
 _SecTrustCopyProperties
 _SecTrustCopyPublicKey
 _SecTrustCopyResult
+_SecTrustCopyCertificateChain
 _SecTrustCopySummaryPropertiesAtIndex
 _SecTrustCreateWithCertificates
 _SecTrustDeserialize

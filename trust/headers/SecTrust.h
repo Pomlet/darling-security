@@ -508,6 +508,10 @@ __nullable
 SecCertificateRef SecTrustGetCertificateAtIndex(SecTrustRef trust, CFIndex ix)
     __OSX_AVAILABLE_STARTING(__MAC_10_7, __IPHONE_2_0);
 
+/* Returns a retained array containing the evaluated certificate chain. */
+__nullable
+CFArrayRef SecTrustCopyCertificateChain(SecTrustRef trust);
+
 /*!
     @function SecTrustCopyCertificateChain
     @abstract Returns the evaluated certificate chain.
