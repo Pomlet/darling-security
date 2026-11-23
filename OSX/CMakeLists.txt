@@ -37,6 +37,11 @@ set(DYLIB_CURRENT_VERSION "59306.61.1")
 
 set(FRAMEWORK_VERSION "A")
 
+set(ORIEL_BUNDLE_EXECUTABLE Security)
+set(ORIEL_BUNDLE_IDENTIFIER com.apple.security)
+set(ORIEL_BUNDLE_PACKAGE_TYPE FMWK)
+configure_file(../darling/bundle-Info.plist.in Security-Info.plist @ONLY)
+
 add_compile_definitions(
 	CORECRYPTO_DONOT_USE_TRANSPARENT_UNION=1
 )
@@ -276,6 +281,7 @@ add_separated_framework(Security
 		coretls_cfhelpers
 
 	RESOURCES
+		Info.plist ${CMAKE_CURRENT_BINARY_DIR}/Security-Info.plist
 		cssm.mdsinfo			libsecurity_cssm/mds/cssm.mdsinfo
 		sd_cspdl_common.mdsinfo		libsecurity_sd_cspdl/mds/sd_cspdl_common.mdsinfo
 		tp_primary.mdsinfo		libsecurity_apple_x509_tp/mds/tp_primary.mdsinfo
@@ -340,9 +346,26 @@ add_darling_bundle(csparser ""
 	lib/plugins/csparser.cpp
 )
 make_fat(csparser)
-target_link_libraries(csparser security_cdsa_utilities utilities)
+target_link_libraries(csparser
+	security_codesigning security_cdsa_utilities security_utilities utilities
+	Security_firstpass CoreFoundation IOKit cxx system
+)
 set_target_properties(csparser PROPERTIES
 	OUTPUT_NAME "csparser"
 	PREFIX ""
-	SUFFIX ".bundle"
+	SUFFIX ""
 )
+# The assembly reference alone does not extract the parser from its archive.
+set_property(TARGET csparser APPEND_STRING PROPERTY LINK_FLAGS
+	" -Wl,-u,_findAntlrPlugin -Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/lib/plugins/csparser.exp")
+
+set(ORIEL_BUNDLE_EXECUTABLE csparser)
+set(ORIEL_BUNDLE_IDENTIFIER com.apple.security.csparser)
+set(ORIEL_BUNDLE_PACKAGE_TYPE BNDL)
+configure_file(../darling/bundle-Info.plist.in csparser-Info.plist @ONLY)
+set(csparser_directory libexec/darling/System/Library/Frameworks/Security.framework/Versions/${FRAMEWORK_VERSION}/PlugIns/csparser.bundle/Contents)
+install(TARGETS csparser DESTINATION ${csparser_directory}/MacOS)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/csparser-Info.plist
+	DESTINATION ${csparser_directory} RENAME Info.plist)
+InstallSymlink(Versions/Current/PlugIns
+	"${CMAKE_INSTALL_PREFIX}/libexec/darling/System/Library/Frameworks/Security.framework/PlugIns")
