@@ -299,6 +299,7 @@ public:
 	CFDataRef cdhash(bool truncate = true) const;
 	
 	static void multipleHashFileData(UnixPlusPlus::FileDesc fd, size_t limit, HashAlgorithms types, void (^action)(HashAlgorithm type, DynamicHash* hasher));
+	static size_t multipleHashFileData(UnixPlusPlus::FileDesc fd, size_t position, size_t limit, HashAlgorithms types, void (^action)(HashAlgorithm type, DynamicHash* hasher));
     bool verifyMemoryContent(CFDataRef data, const Byte* digest) const;
 
 	static bool viableHash(HashAlgorithm type);

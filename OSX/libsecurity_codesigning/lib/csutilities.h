@@ -60,7 +60,7 @@ void hashOfCertificate(SecCertificateRef cert, SHA1::Digest digest);
 bool verifyHash(SecCertificateRef cert, const Hashing::Byte *digest);
 
 	
-inline size_t scanFileData(UnixPlusPlus::FileDesc fd, size_t limit, void (^handle)(const void *buffer, size_t size))
+inline size_t scanFileData(UnixPlusPlus::FileDesc fd, size_t limit, void (^handle)(const void *buffer, size_t size), size_t *position)
 {
 	UnixPlusPlus::FileDesc::UnixStat st;
 	size_t total = 0;
@@ -77,9 +77,15 @@ inline size_t scanFileData(UnixPlusPlus::FileDesc fd, size_t limit, void (^handl
 			size_t size = bufSize;
 			if (limit && limit < size)
 				size = limit;
-			size_t got = fd.read(buffer, size);
+			size_t got = position ? fd.read(buffer, size, *position) : fd.read(buffer, size);
 			total += got;
-			if (fd.atEnd())
+			if (position) {
+				if (!got)
+					break;
+				if (*position > SIZE_MAX - got)
+					UnixError::throwMe(EOVERFLOW);
+				*position += got;
+			} else if (fd.atEnd())
 				break;
 			handle(buffer, got);
 			if (limit && (limit -= got) == 0)
@@ -95,6 +101,11 @@ inline size_t scanFileData(UnixPlusPlus::FileDesc fd, size_t limit, void (^handl
 	
 	free(buffer);
 	return total;
+}
+
+inline size_t scanFileData(UnixPlusPlus::FileDesc fd, size_t limit, void (^handle)(const void *buffer, size_t size))
+{
+	return scanFileData(fd, limit, handle, nullptr);
 }
 
 

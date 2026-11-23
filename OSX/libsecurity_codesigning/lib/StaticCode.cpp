@@ -29,6 +29,7 @@
 #include "Code.h"
 #include "reqmaker.h"
 #include "machorep.h"
+#include "pinneddiskrep.h"
 #if TARGET_OS_OSX
 #include "drmaker.h"
 #include "notarization.h"
@@ -1246,10 +1247,23 @@ void SecStaticCode::validateExecutable()
 			const CodeDirectory *cd = this->codeDirectory();
 			if (!cd)
 				MacOSError::throwMe(errSecCSUnsigned);
-			AutoFileDesc fd(mainExecutablePath(), O_RDONLY);
+			PinnedDiskRep *pinned = PinnedDiskRep::find(mRep);
+			AutoFileDesc opened;
+			FileDesc fd;
+			if (pinned) {
+				fd = pinned->fd();
+			} else {
+				opened.open(mainExecutablePath(), O_RDONLY);
+				fd = opened;
+			}
 			fd.fcntl(F_NOCACHE, true);		// turn off page caching (one-pass)
-			if (Universal *fat = mRep->mainExecutableImage())
-				fd.seek(fat->archOffset());
+			size_t position = 0;
+			if (Universal *fat = mRep->mainExecutableImage()) {
+				if (pinned)
+					position = fat->archOffset();
+				else
+					fd.seek(fat->archOffset());
+			}
 			size_t pageSize = cd->pageSize ? (1 << cd->pageSize) : 0;
 			size_t remaining = cd->signingLimit();
 			for (uint32_t slot = 0; slot < cd->nCodeSlots; ++slot) {
@@ -1257,12 +1271,19 @@ void SecStaticCode::validateExecutable()
 				if (pageSize)
 					thisPage = min(thisPage, pageSize);
 				__block bool good = true;
-				CodeDirectory::multipleHashFileData(fd, thisPage, hashAlgorithms(), ^(CodeDirectory::HashAlgorithm type, Security::DynamicHash *hasher) {
+				auto verify = ^(CodeDirectory::HashAlgorithm type, Security::DynamicHash *hasher) {
 					const CodeDirectory* cd = (const CodeDirectory*)CFDataGetBytePtr(mCodeDirectories[type]);
 					if (!hasher->verify(cd->getSlot(slot,
 													mValidationFlags & kSecCSValidatePEH)))
 						good = false;
-				});
+				};
+				if (pinned) {
+					if (CodeDirectory::multipleHashFileData(fd, position, thisPage, hashAlgorithms(), verify) != thisPage)
+						good = false;
+					position += thisPage;
+				} else {
+					CodeDirectory::multipleHashFileData(fd, thisPage, hashAlgorithms(), verify);
+				}
 				if (!good) {
 					CODESIGN_EVAL_STATIC_EXECUTABLE_FAIL(this, (int)slot);
 					MacOSError::throwMe(errSecCSSignatureFailed);

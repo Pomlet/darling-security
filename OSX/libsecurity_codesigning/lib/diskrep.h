@@ -278,6 +278,9 @@ public:
 	void strictValidateStructure(const CodeDirectory* cd, const ToleratedErrors& tolerated, SecCSFlags flags) { mOriginal->strictValidateStructure(cd, tolerated, flags); }
 	CFArrayRef allowedResourceOmissions() { return mOriginal->allowedResourceOmissions(); }
 
+protected:
+	DiskRep *original() const { return mOriginal; }
+
 private:
 	RefPointer<DiskRep> mOriginal;			// underlying representation
 };

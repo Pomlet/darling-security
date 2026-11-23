@@ -299,23 +299,35 @@ CodeDirectory::HashAlgorithm CodeDirectory::bestHashOf(const HashAlgorithms &typ
 // Hash a file range with multiple digest algorithms and then pass the resulting
 // digests to a per-algorithm block.
 //
-void CodeDirectory::multipleHashFileData(FileDesc fd, size_t limit, CodeDirectory::HashAlgorithms types, void (^action)(HashAlgorithm type, DynamicHash* hasher))
+static size_t multipleHashFileData(FileDesc fd, size_t limit, CodeDirectory::HashAlgorithms types,
+	void (^action)(CodeDirectory::HashAlgorithm type, DynamicHash* hasher), size_t *position)
 {
+	using HashAlgorithm = CodeDirectory::HashAlgorithm;
 	assert(!types.empty());
 	map<HashAlgorithm, RefPointer<DynamicHash> > hashes;
 	for (auto it = types.begin(); it != types.end(); ++it) {
 		if (CodeDirectory::viableHash(*it))
 			hashes[*it] = CodeDirectory::hashFor(*it);
 	}
-	scanFileData(fd, limit, ^(const void *buffer, size_t size) {
+	size_t count = scanFileData(fd, limit, ^(const void *buffer, size_t size) {
 		for (auto it = hashes.begin(); it != hashes.end(); ++it) {
             it->second->update(buffer, size);
 		}
-	});
-	CFRef<CFMutableDictionaryRef> result = makeCFMutableDictionary();
+	}, position);
 	for (auto it = hashes.begin(); it != hashes.end(); ++it) {
 		action(it->first, it->second);
 	}
+	return count;
+}
+
+void CodeDirectory::multipleHashFileData(FileDesc fd, size_t limit, HashAlgorithms types, void (^action)(HashAlgorithm type, DynamicHash* hasher))
+{
+	CodeSigning::multipleHashFileData(fd, limit, types, action, nullptr);
+}
+
+size_t CodeDirectory::multipleHashFileData(FileDesc fd, size_t position, size_t limit, HashAlgorithms types, void (^action)(HashAlgorithm type, DynamicHash* hasher))
+{
+	return CodeSigning::multipleHashFileData(fd, limit, types, action, &position);
 }
     
     
