@@ -37,9 +37,9 @@ set(DYLIB_CURRENT_VERSION "59306.61.1")
 
 set(FRAMEWORK_VERSION "A")
 
-set(ORIEL_BUNDLE_EXECUTABLE Security)
-set(ORIEL_BUNDLE_IDENTIFIER com.apple.security)
-set(ORIEL_BUNDLE_PACKAGE_TYPE FMWK)
+set(POMLET_BUNDLE_EXECUTABLE Security)
+set(POMLET_BUNDLE_IDENTIFIER com.apple.security)
+set(POMLET_BUNDLE_PACKAGE_TYPE FMWK)
 configure_file(../darling/bundle-Info.plist.in Security-Info.plist @ONLY)
 
 add_compile_definitions(
@@ -359,9 +359,9 @@ set_target_properties(csparser PROPERTIES
 set_property(TARGET csparser APPEND_STRING PROPERTY LINK_FLAGS
 	" -Wl,-u,_findAntlrPlugin -Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/lib/plugins/csparser.exp")
 
-set(ORIEL_BUNDLE_EXECUTABLE csparser)
-set(ORIEL_BUNDLE_IDENTIFIER com.apple.security.csparser)
-set(ORIEL_BUNDLE_PACKAGE_TYPE BNDL)
+set(POMLET_BUNDLE_EXECUTABLE csparser)
+set(POMLET_BUNDLE_IDENTIFIER com.apple.security.csparser)
+set(POMLET_BUNDLE_PACKAGE_TYPE BNDL)
 configure_file(../darling/bundle-Info.plist.in csparser-Info.plist @ONLY)
 set(csparser_directory libexec/darling/System/Library/Frameworks/Security.framework/Versions/${FRAMEWORK_VERSION}/PlugIns/csparser.bundle/Contents)
 install(TARGETS csparser DESTINATION ${csparser_directory}/MacOS)

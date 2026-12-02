@@ -3,15 +3,15 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key>
-	<string>@ORIEL_BUNDLE_EXECUTABLE@</string>
+	<string>@POMLET_BUNDLE_EXECUTABLE@</string>
 	<key>CFBundleIdentifier</key>
-	<string>@ORIEL_BUNDLE_IDENTIFIER@</string>
+	<string>@POMLET_BUNDLE_IDENTIFIER@</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>@ORIEL_BUNDLE_EXECUTABLE@</string>
+	<string>@POMLET_BUNDLE_EXECUTABLE@</string>
 	<key>CFBundlePackageType</key>
-	<string>@ORIEL_BUNDLE_PACKAGE_TYPE@</string>
+	<string>@POMLET_BUNDLE_PACKAGE_TYPE@</string>
 	<key>CFBundleVersion</key>
 	<string>@DYLIB_CURRENT_VERSION@</string>
 </dict>
